@@ -14,8 +14,8 @@ W, H = 820, 520
 LEFT, RIGHT, TOP, BOTTOM = 96, 40, 108, 72
 STICKER = ("#1f2328", "#000000")
 THEMES = {
-    "light": {"ink": "#1f2328", "muted": "#59636e", "card": "#ffffff", "line": "#56d48a"},
-    "dark": {"ink": "#ffffff", "muted": "#9198a1", "card": "#0d1117", "line": "#8ff0b3"},
+    "light": {"ink": "#1f2328", "muted": "#59636e", "card": "#ffffff", "line": "#f46a6a"},
+    "dark": {"ink": "#ffffff", "muted": "#9198a1", "card": "#0d1117", "line": "#f46a6a"},
 }
 
 
