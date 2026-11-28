@@ -93,5 +93,5 @@ Contributions are welcome!
 - Found a bug or a link that doesn't work? [Open an issue](https://github.com/eggplanta/downloadity/issues)
 - Want to add something? Fork the repo, create a branch and open a pull request
 
-**If you like the app, consider leaving a ⭐. It helps other people find it**
+**If you like the app, consider leaving a ⭐**
 
