@@ -14,8 +14,8 @@ W, H = 820, 520
 LEFT, RIGHT, TOP, BOTTOM = 96, 40, 108, 72
 STICKER = ("#1f2328", "#000000")
 THEMES = {
-    "light": {"ink": "#1f2328", "muted": "#59636e", "card": "#ffffff", "line": "#2da44e"},
-    "dark": {"ink": "#ffffff", "muted": "#9198a1", "card": "#0d1117", "line": "#3fb950"},
+    "light": {"ink": "#1f2328", "muted": "#59636e", "card": "#ffffff", "line": "#56d48a"},
+    "dark": {"ink": "#ffffff", "muted": "#9198a1", "card": "#0d1117", "line": "#8ff0b3"},
 }
 
 
@@ -157,7 +157,7 @@ def render(points, theme, font):
     out.append(f'<text x="{lx - 8:.1f}" y="{ly - 12:.1f}" font-size="20" text-anchor="end" fill="{c["line"]}">{total:,}</text>')
 
     # Legend
-    label = "downloadity app"
+    label = REPO
     lw = 46 + len(label) * 7
     lx0, ly0 = x0 + 18, TOP + 4
     out.append(f'<rect x="{lx0}" y="{ly0}" width="{lw:.0f}" height="34" rx="6" fill="{c["card"]}" stroke="{ink}" '

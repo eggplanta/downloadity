@@ -16,6 +16,8 @@
 Paste a link from YouTube, YouTube Music, Spotify, Instagram, Tiktok, X or other sites, then pick a quality.
 The files go straight to your phone, with cover art and tags, and there are **no ads** or accounts.
 
+<br>
+
 ## Screenshots
 
 <div align="center">
@@ -32,6 +34,8 @@ The files go straight to your phone, with cover art and tags, and there are **no
 </table>
 
 </div>
+
+<br>
 
 ## Installation
 
@@ -54,6 +58,8 @@ Downloaded files are saved in `Download/downloadity` by default
 
 > Requires Android 7.0 or newer on a 64-bit (arm64) device. Automatic updates need Android 10 or newer.
 
+<br>
+
 ## Features
 
 - **Many sources:** YouTube, YouTube Music, Spotify, Instagram, Tiktok, X and other sites supported by [yt-dlp](https://github.com/yt-dlp/yt-dlp)
@@ -67,6 +73,8 @@ Downloaded files are saved in `Download/downloadity` by default
 - **Languages:** English, Portuguese, Spanish and Traditional Chinese
 - **Auto updates:** new versions are offered and installed from inside the app, you don't need to do anything!
 
+<br>
+
 ## Limits
 
 The app has no download limit of its own, but YouTube limits how much one network can download without an account. That's roughly **300 songs or videos per hour**
@@ -74,6 +82,8 @@ The app has no download limit of its own, but YouTube limits how much one networ
 - Past that point, YouTube starts blocking requests. The app waits and tries again on its own, so big playlists just slow down
 - If the block lasts, the app shows *"YouTube is blocking this network"*. Wait about an hour, or switch between Wi-Fi and mobile data
 - For playlists with hundreds of items, download them in parts. When you download the same playlist again, the app only fetches the items you don't have yet
+
+<br>
 
 ## Stats
 
@@ -85,6 +95,8 @@ The app has no download limit of its own, but YouTube limits how much one networ
 </picture>
 
 </div>
+
+<br>
 
 ## Contributing
 
