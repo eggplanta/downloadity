@@ -35,9 +35,9 @@
 <text x="752.6" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 27</text>
 <text x="438.0" y="504" font-size="19" text-anchor="middle" fill="#1f2328">Date</text>
 <text transform="translate(32,278.0) rotate(-90)" font-size="19" text-anchor="middle" fill="#1f2328">APK downloads</text>
-<polyline filter="url(#rough)" points="96.0,448.0 780.0,184.3" fill="none" stroke="#56d48a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="772.0" y="172.3" font-size="20" text-anchor="end" fill="#56d48a">66</text>
+<polyline filter="url(#rough)" points="96.0,448.0 780.0,184.3" fill="none" stroke="#f46a6a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="772.0" y="172.3" font-size="20" text-anchor="end" fill="#f46a6a">66</text>
 <rect x="114" y="112" width="193" height="34" rx="6" fill="#ffffff" stroke="#1f2328" stroke-width="2.5" filter="url(#rough)"/>
-<rect x="126" y="124" width="11" height="11" rx="2" fill="#56d48a"/>
+<rect x="126" y="124" width="11" height="11" rx="2" fill="#f46a6a"/>
 <text x="146" y="135" font-size="17" fill="#1f2328">eggplanta/downloadity</text>
 </svg>
