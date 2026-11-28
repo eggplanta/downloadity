@@ -11,11 +11,11 @@ from pathlib import Path
 REPO = os.environ.get("GITHUB_REPOSITORY", "eggplanta/downloadity")
 FONT_FILE = Path(__file__).parent / "fonts" / "PatrickHand-subset.woff2"
 W, H = 820, 520
-LEFT, RIGHT, TOP, BOTTOM = 96, 40, 96, 72
-LINE = "#f46a6a"
+LEFT, RIGHT, TOP, BOTTOM = 96, 40, 108, 72
+STICKER = ("#1f2328", "#000000")
 THEMES = {
-    "light": {"ink": "#1f2328", "muted": "#59636e", "card": "#ffffff"},
-    "dark": {"ink": "#ffffff", "muted": "#c9d1d9", "card": "#0d1117"},
+    "light": {"ink": "#1f2328", "muted": "#59636e", "card": "#ffffff", "line": "#2da44e"},
+    "dark": {"ink": "#ffffff", "muted": "#9198a1", "card": "#0d1117", "line": "#3fb950"},
 }
 
 
@@ -80,13 +80,14 @@ def sketch(x1, y1, x2, y2, rng, wobble=1.2):
 
 
 def sticker(x, y, size):
+    fill, edge = STICKER
     s = size / 24
     arrow = "M10 3h4v8h3.5L12 16.5 6.5 11H10z"
     tray = "M4 15h3v3h10v-3h3v6H4z"
     return (f'<g transform="translate({x},{y}) rotate(-10) scale({s:.3f}) translate(-12,-12)" filter="url(#shadow)">'
             f'<g stroke="#ffffff" stroke-width="5" stroke-linejoin="round" fill="#ffffff">'
             f'<path d="{arrow}"/><path d="{tray}"/></g>'
-            f'<g fill="{LINE}" stroke="#d94848" stroke-width="0.6" stroke-linejoin="round">'
+            f'<g fill="{fill}" stroke="{edge}" stroke-width="0.6" stroke-linejoin="round">'
             f'<path d="{arrow}"/><path d="{tray}"/></g></g>')
 
 
@@ -121,8 +122,10 @@ def render(points, theme, font):
     ]
 
     # Title
-    out.append(sticker(W / 2 - 98, 42, 38))
-    out.append(f'<text x="{W / 2 + 18}" y="54" font-size="28" text-anchor="middle" fill="{ink}">Download History</text>')
+    out.append(sticker(W / 2 - 84, 34, 38))
+    out.append(f'<text x="{W / 2 + 18}" y="46" font-size="28" text-anchor="middle" fill="{ink}">App Downloads</text>')
+    out.append(f'<text x="{W / 2}" y="72" font-size="16" text-anchor="middle" fill="{c["muted"]}">'
+               f'How many times the app was downloaded from GitHub Releases</text>')
 
     # Axes and ticks
     g = [f'<g filter="url(#rough)" stroke="{ink}" stroke-linecap="round" fill="none">']
@@ -144,22 +147,22 @@ def render(points, theme, font):
         out.append(f'<text x="{x(d):.1f}" y="{y0 + 26}" font-size="17" text-anchor="{anchor}" fill="{ink}">{label}</text>')
     out.append(f'<text x="{(x0 + W - RIGHT) / 2}" y="{H - 16}" font-size="19" text-anchor="middle" fill="{ink}">Date</text>')
     out.append(f'<text transform="translate(32,{(TOP + y0) / 2}) rotate(-90)" font-size="19" text-anchor="middle" '
-               f'fill="{ink}">Downloads</text>')
+               f'fill="{ink}">APK downloads</text>')
 
     # Line
     coords = " ".join(f"{x(d):.1f},{y(n):.1f}" for d, n in points)
-    out.append(f'<polyline filter="url(#rough)" points="{coords}" fill="none" stroke="{LINE}" stroke-width="3.5" '
+    out.append(f'<polyline filter="url(#rough)" points="{coords}" fill="none" stroke="{c["line"]}" stroke-width="3.5" '
                f'stroke-linejoin="round" stroke-linecap="round"/>')
     lx, ly = x(points[-1][0]), y(total)
-    out.append(f'<text x="{lx - 8:.1f}" y="{ly - 12:.1f}" font-size="20" text-anchor="end" fill="{LINE}">{total:,}</text>')
+    out.append(f'<text x="{lx - 8:.1f}" y="{ly - 12:.1f}" font-size="20" text-anchor="end" fill="{c["line"]}">{total:,}</text>')
 
     # Legend
-    label = REPO
+    label = "downloadity app"
     lw = 46 + len(label) * 7
     lx0, ly0 = x0 + 18, TOP + 4
     out.append(f'<rect x="{lx0}" y="{ly0}" width="{lw:.0f}" height="34" rx="6" fill="{c["card"]}" stroke="{ink}" '
                f'stroke-width="2.5" filter="url(#rough)"/>')
-    out.append(f'<rect x="{lx0 + 12}" y="{ly0 + 12}" width="11" height="11" rx="2" fill="{LINE}"/>')
+    out.append(f'<rect x="{lx0 + 12}" y="{ly0 + 12}" width="11" height="11" rx="2" fill="{c["line"]}"/>')
     out.append(f'<text x="{lx0 + 32}" y="{ly0 + 23}" font-size="17" fill="{ink}">{label}</text>')
 
     out.append("</svg>")
