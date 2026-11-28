@@ -75,6 +75,17 @@ The app has no download limit of its own, but YouTube limits how much one networ
 - If the block lasts, the app shows *"YouTube is blocking this network"*. Wait about an hour, or switch between Wi-Fi and mobile data
 - For playlists with hundreds of items, download them in parts. When you download the same playlist again, the app only fetches the items you don't have yet
 
+## Download History
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/eggplanta/downloadity/stats/downloads-dark.svg">
+  <img alt="Download History Chart" src="https://raw.githubusercontent.com/eggplanta/downloadity/stats/downloads-light.svg">
+</picture>
+
+</div>
+
 ## Contributing
 
 Contributions are welcome!

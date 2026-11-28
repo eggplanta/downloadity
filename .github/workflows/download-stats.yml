@@ -1,0 +1,41 @@
+name: Download stats
+
+on:
+  schedule:
+    - cron: "30 23 * * *"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare stats branch
+        run: |
+          if git ls-remote --exit-code --heads origin stats; then
+            git fetch --depth=1 origin stats:stats
+            git worktree add stats-out stats
+          else
+            git worktree add --orphan -b stats stats-out
+          fi
+
+      - name: Generate charts
+        run: python3 tools/download_stats.py stats-out
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Push
+        working-directory: stats-out
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Update download stats"
+          git push origin stats
