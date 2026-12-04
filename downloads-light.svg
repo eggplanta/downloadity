@@ -15,27 +15,27 @@
 <path d="M92.6,207.4 Q95.7,208.2 97.9,207.7" stroke-width="2"/>
 <path d="M90.9,128.0 Q94.4,128.5 98.9,128.8" stroke-width="2"/>
 <path d="M96.5,445.8 Q96.0,449.9 97.0,452.0" stroke-width="2"/>
-<path d="M209.1,446.1 Q209.7,449.5 210.5,453.4" stroke-width="2"/>
-<path d="M324.2,444.3 Q324.2,448.3 324.7,452.8" stroke-width="2"/>
-<path d="M438.3,446.6 Q437.6,449.5 438.6,452.6" stroke-width="2"/>
-<path d="M551.3,445.1 Q551.5,449.4 551.1,453.5" stroke-width="2"/>
-<path d="M665.2,446.5 Q665.9,449.5 666.1,452.5" stroke-width="2"/>
-<path d="M779.7,445.3 Q779.8,449.0 780.9,452.9" stroke-width="2"/>
+<path d="M205.4,446.1 Q206.0,449.5 206.9,453.4" stroke-width="2"/>
+<path d="M316.8,444.3 Q316.8,448.3 317.3,452.8" stroke-width="2"/>
+<path d="M427.3,446.6 Q426.5,449.5 427.6,452.6" stroke-width="2"/>
+<path d="M536.6,445.1 Q536.8,449.4 536.4,453.5" stroke-width="2"/>
+<path d="M646.8,446.5 Q647.5,449.5 647.7,452.5" stroke-width="2"/>
+<path d="M757.7,445.3 Q757.7,449.0 758.9,452.9" stroke-width="2"/>
 </g>
 <text x="84" y="374.1" font-size="17" text-anchor="end" fill="#1f2328">20</text>
 <text x="84" y="294.2" font-size="17" text-anchor="end" fill="#1f2328">40</text>
 <text x="84" y="214.3" font-size="17" text-anchor="end" fill="#1f2328">60</text>
 <text x="84" y="134.4" font-size="17" text-anchor="end" fill="#1f2328">80</text>
 <text x="96.0" y="474" font-size="17" text-anchor="start" fill="#1f2328">Nov 3</text>
-<text x="210.0" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 8</text>
-<text x="324.0" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 13</text>
-<text x="438.0" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 18</text>
-<text x="552.0" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 23</text>
-<text x="666.0" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 28</text>
-<text x="780.0" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Dec 3</text>
+<text x="206.3" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 8</text>
+<text x="316.6" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 13</text>
+<text x="427.0" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 18</text>
+<text x="537.3" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 23</text>
+<text x="647.6" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Nov 28</text>
+<text x="757.9" y="474" font-size="17" text-anchor="middle" fill="#1f2328">Dec 3</text>
 <text x="438.0" y="504" font-size="19" text-anchor="middle" fill="#1f2328">Date</text>
 <text transform="translate(32,278.0) rotate(-90)" font-size="19" text-anchor="middle" fill="#1f2328">APK downloads</text>
-<polyline filter="url(#rough)" points="96.0,448.0 666.0,184.3 688.8,184.3 711.6,184.3 734.4,176.3 757.2,176.3 780.0,176.3" fill="none" stroke="#f46a6a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline filter="url(#rough)" points="96.0,448.0 647.6,184.3 669.7,184.3 691.7,184.3 713.8,176.3 735.9,176.3 757.9,176.3 780.0,176.3" fill="none" stroke="#f46a6a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="772.0" y="164.3" font-size="20" text-anchor="end" fill="#f46a6a">68</text>
 <rect x="114" y="112" width="193" height="34" rx="6" fill="#ffffff" stroke="#1f2328" stroke-width="2.5" filter="url(#rough)"/>
 <rect x="126" y="124" width="11" height="11" rx="2" fill="#f46a6a"/>
