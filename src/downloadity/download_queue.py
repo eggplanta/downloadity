@@ -171,6 +171,13 @@ class DownloadQueue:
     def _prepare(self, index: int):
         entry = self.media.entries[index]
 
+        # Cover may already be on its way
+        if self.kind == "audio" and entry.cover_job is not None:
+            try:
+                entry.cover_job.result()
+            except Exception as e:
+                print("early cover failed:", e)
+
         if entry.info is None:
             extract_entry(entry)
 

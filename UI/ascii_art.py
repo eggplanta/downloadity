@@ -22,14 +22,9 @@ def cover_markup(info: dict, cols: int, rows: int, aspect: float = 1, data: Opti
     Given data skips the download
     """
     if data is None:
-        url = _cover_url(info, aspect)
-        if not url:
+        data = fetch_cover(info, aspect)
+        if not data:
             return ""
-
-        # Android Python lacks system certificates
-        context = ssl.create_default_context(cafile=certifi.where())
-        with urllib.request.urlopen(url, timeout=10, context=context) as response:
-            data = response.read()
 
     fd, path = tempfile.mkstemp(suffix=".jpg")
     try:
@@ -40,6 +35,20 @@ def cover_markup(info: dict, cols: int, rows: int, aspect: float = 1, data: Opti
         os.remove(path)
 
     return _to_markup(image, cols, rows, aspect)
+
+
+def fetch_cover(info: dict, aspect: float = 1) -> Optional[bytes]:
+    """
+    Thumbnail that best fits the aspect
+    """
+    url = _cover_url(info, aspect)
+    if not url:
+        return None
+
+    # Android Python lacks system certificates
+    context = ssl.create_default_context(cafile=certifi.where())
+    with urllib.request.urlopen(url, timeout=10, context=context) as response:
+        return response.read()
 
 
 # Internal helpers

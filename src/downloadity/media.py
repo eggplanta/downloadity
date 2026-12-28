@@ -2,7 +2,7 @@ import dataclasses
 import random
 import re
 import time
-from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, as_completed, wait
+from concurrent.futures import FIRST_EXCEPTION, Future, ThreadPoolExecutor, as_completed, wait
 from dataclasses import dataclass, field
 from typing import Optional, Union
 
@@ -70,6 +70,9 @@ class MediaEntry:
     cover: Optional[bytes] = None
     audio_only: bool = False
     error: Optional[str] = None
+    # Early fetches from the download button
+    thumb_job: Optional[Future] = None
+    cover_job: Optional[Future] = None
 
 
 class CheckError(Exception):
@@ -206,11 +209,14 @@ def caption_title(info: dict) -> Optional[str]:
 
 def sample_indices(count: int) -> list[int]:
     """
-    One more per 10 items (3 to 6), evenly spaced
+    One more per 10 items (3 to 6)
+    First two always, for early covers
     """
     extra = max(0, count - 1) // SAMPLE_STEP
     size = min(count, SAMPLE_MAX, SAMPLE_MIN + extra)
-    return [int(i * count / size) for i in range(size)]
+    head = list(range(min(2, size)))
+    rest = size - len(head)
+    return head + [2 + int(i * (count - 2) / rest) for i in range(rest)]
 
 
 def describe_error(message: str) -> str:

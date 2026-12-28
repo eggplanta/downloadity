@@ -7,6 +7,7 @@ import re
 import threading
 import time
 import webbrowser
+from concurrent.futures import ThreadPoolExecutor
 
 from kivy.app import App
 from kivy.core.window import Window
@@ -29,11 +30,12 @@ from kivy.graphics import Color, Rectangle, RoundedRectangle
 from kivy.utils import escape_markup, platform
 
 from downloadity import downloader, library, updates
+from downloadity.covers import cover_image
 from downloadity.download_queue import DownloadQueue, display_names
 from downloadity.formats import AUDIO_FORMATS, VIDEO_FORMATS, Formats
 from downloadity.media import CheckError, resolve_media, subset
 from downloadity.throttle import YoutubeBlockedError
-from ascii_art import RAMP, cover_markup
+from ascii_art import RAMP, cover_markup, fetch_cover
 import i18n
 from i18n import t
 
@@ -97,6 +99,10 @@ CONTROLS = "⇄    ▮◀    ❚❚    ▶▮    ↻"
 VIDEO_CONTROLS = "▮◀   ❚❚   ▶▮"
 VIDEO_ASPECT = 16 / 9
 VIDEO_ASPECTS = (0.5, 2.4)
+# Items whose art loads early
+PREFETCH_ITEMS = 2
+# Thumb and cover per item
+prefetch_pool = ThreadPoolExecutor(2 * PREFETCH_ITEMS)
 BACK_KEY = 27
 # Background time before starting over
 RESTART_AFTER = 10 * 60
@@ -893,6 +899,7 @@ class DownloadityApp(App):
     def on_download_press(self, *args):
         self.media = self.checked_media
         self.overwrite = False
+        self.prefetch_art(self.media)
 
         # Known playlists offer only the new items
         folder = self.media.is_playlist and library.find_folder(DOWNLOAD_ROOT, self.media.playlist_id)
@@ -1107,14 +1114,43 @@ class DownloadityApp(App):
             if self.paused:
                 show_done(*finished_notice(self.media, *self.outcome))
 
+    def prefetch_art(self, media):
+        # Covers load while a format is picked
+        for entry in media.entries[:PREFETCH_ITEMS]:
+            if not entry.info or entry.cover_job is not None:
+                continue
+            info = entry.info["ytdlp_info"]
+            if not entry.audio_only:
+                aspect = self.art_aspect(*self.art_dims(info, "video"))
+                entry.thumb_job = prefetch_pool.submit(fetch_cover, info, aspect)
+            entry.cover_job = prefetch_pool.submit(self.fetch_square, entry, info)
+
+    @staticmethod
+    def fetch_square(entry, info):
+        # Music art and file tags
+        track = entry.spotify_track
+        entry.cover = cover_image(info, track and track.cover_url)
+
     def make_art(self, entry):
         info = entry.info["ytdlp_info"]
         cols, rows = self.art_dims(info)
-        aspect = cols * self.art_cw / (rows * self.art_lh)
-        return cover_markup(info, cols, rows, aspect, entry.cover), cols, rows
+        data = entry.cover if self.kind == "audio" else self.early_thumb(entry)
+        return cover_markup(info, cols, rows, self.art_aspect(cols, rows), data), cols, rows
 
-    def art_dims(self, info):
-        if self.kind != "video":
+    @staticmethod
+    def early_thumb(entry):
+        job, entry.thumb_job = entry.thumb_job, None
+        try:
+            return job and job.result()
+        except Exception as e:
+            print("early thumb failed:", e)
+            return None
+
+    def art_aspect(self, cols, rows):
+        return cols * self.art_cw / (rows * self.art_lh)
+
+    def art_dims(self, info, kind=None):
+        if (kind or self.kind) != "video":
             return self.art_cols, self.art_rows
 
         # Playlists keep a fixed 16:9 frame
