@@ -1202,8 +1202,8 @@ class DownloadityApp(App):
     def show_item(self, item):
         markup, cols, rows = item.extra or ("", *self.art_dims(None))
         self.set_art(markup, cols, rows)
-        self.song_label.text = escape_markup(item.title)
-        self.artist_label.text = escape_markup(item.artist)
+        self.song_label.text = item.title
+        self.artist_label.text = item.artist
         self.counter_label.text = f"{item.position} / {item.total}"
         self.draw_bar(0)
 
