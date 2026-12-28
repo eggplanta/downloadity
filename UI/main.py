@@ -1119,8 +1119,14 @@ class DownloadityApp(App):
 
         # Playlists keep a fixed 16:9 frame
         width, height = (info or {}).get("width"), (info or {}).get("height")
+        # Instagram may omit them; thumbnails don't
+        if not (width and height):
+            sized = [t for t in (info or {}).get("thumbnails") or [] if t.get("width") and t.get("height")]
+            if sized:
+                best = max(sized, key=lambda t: t["width"] * t["height"])
+                width, height = best["width"], best["height"]
         aspect = VIDEO_ASPECT
-        if width and height and not self.media.is_playlist:
+        if width and height and len(self.media.entries) == 1:
             aspect = min(VIDEO_ASPECTS[1], max(VIDEO_ASPECTS[0], width / height))
         area = self.art_cols * self.art_cw * self.art_rows * self.art_lh
         cols = round(math.sqrt(area * aspect) / self.art_cw)
