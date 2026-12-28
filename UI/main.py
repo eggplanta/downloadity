@@ -1,3 +1,4 @@
+import bisect
 import json
 import locale
 import logging
@@ -36,6 +37,7 @@ from downloadity.formats import AUDIO_FORMATS, VIDEO_FORMATS, Formats
 from downloadity.media import CheckError, resolve_media, subset
 from downloadity.throttle import YoutubeBlockedError
 from ascii_art import RAMP, cover_markup, fetch_cover
+import font_coverage
 import i18n
 from i18n import t
 
@@ -63,6 +65,17 @@ LabelBase.register(
 # Only the app texts' Chinese glyphs
 LabelBase.register("NotoSansMonoCJK", os.path.join(FONTS_DIR, "NotoSansMonoCJKtc-subset.ttf"))
 CJK_CHARS = {c for text in i18n.all_texts() for c in text if ord(c) >= 0x2E80}
+# Glyphs DejaVu lacks, for titles
+FALLBACK_FONTS = [
+    ("NotoEmoji", "NotoEmoji-subset.ttf", font_coverage.EMOJI),
+    ("NotoSymbols2", "NotoSansSymbols2-subset.ttf", font_coverage.SYMBOLS2),
+    ("NotoSymbols", "NotoSansSymbols-subset.ttf", font_coverage.SYMBOLS),
+    ("NotoMath", "NotoSansMath-subset.ttf", font_coverage.MATH),
+]
+for name, filename, _ in FALLBACK_FONTS:
+    LabelBase.register(name, os.path.join(FONTS_DIR, filename))
+# Joiners Kivy can't shape
+JOINERS = dict.fromkeys(map(ord, "\u200d\ufe0e\ufe0f"))
 
 # Kivy logs third-party debug otherwise
 logging.getLogger().setLevel(logging.WARNING)
@@ -473,6 +486,41 @@ class TextLabel(Label):
         cjk = not CJK_CHARS.isdisjoint(text)
         self.font_name = "NotoSansMonoCJK" if cjk else "DejaVuSansMono"
 
+def covers(ranges, code):
+    index = bisect.bisect_right(ranges, (code, math.inf)) - 1
+    return index >= 0 and ranges[index][0] <= code <= ranges[index][1]
+
+
+def fallback_font(char):
+    code = ord(char)
+    if covers(font_coverage.DEJAVU, code):
+        return None
+    if char in CJK_CHARS:
+        return "NotoSansMonoCJK"
+    for name, _, ranges in FALLBACK_FONTS:
+        if covers(ranges, code):
+            return name
+    return None
+
+
+def title_markup(text):
+    """
+    Escaped markup, symbols in their font
+    """
+    runs = []
+    for char in text.translate(JOINERS):
+        font = fallback_font(char)
+        if runs and runs[-1][0] == font:
+            runs[-1][1].append(char)
+        else:
+            runs.append((font, [char]))
+
+    parts = []
+    for font, chars in runs:
+        part = escape_markup("".join(chars))
+        parts.append(f"[font={font}]{part}[/font]" if font else part)
+    return "".join(parts)
+
 def line_gap():
     # Room for a drawn line
     return Widget(size_hint_x=None, width=char_width("│", LINE_FONT))
@@ -757,7 +805,7 @@ class AsciiPopup(ModalView):
     def item_list(self, items):
         scroll = ScrollView(bar_width=dp(2), bar_color=GRAY, bar_inactive_color=GRAY)
         label = mono_label(
-            escape_markup("\n".join(f"- {item}" for item in items)),
+            title_markup("\n".join(f"- {item}" for item in items)),
             dp(12),
             size_hint_y=None,
             color=GRAY,
@@ -1202,8 +1250,8 @@ class DownloadityApp(App):
     def show_item(self, item):
         markup, cols, rows = item.extra or ("", *self.art_dims(None))
         self.set_art(markup, cols, rows)
-        self.song_label.text = item.title
-        self.artist_label.text = item.artist
+        self.song_label.text = title_markup(item.title)
+        self.artist_label.text = title_markup(item.artist)
         self.counter_label.text = f"{item.position} / {item.total}"
         self.draw_bar(0)
 
@@ -2062,6 +2110,7 @@ class DownloadityApp(App):
         self.song_label = mono_label(
             "",
             title_font,
+            markup=True,
             halign="left",
             shorten=True,
             shorten_from="right",
@@ -2071,6 +2120,7 @@ class DownloadityApp(App):
         self.artist_label = mono_label(
             "",
             artist_font,
+            markup=True,
             halign="left",
             shorten=True,
             shorten_from="right",
