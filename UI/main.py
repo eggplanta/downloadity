@@ -23,7 +23,9 @@ from kivy.uix.screenmanager import ScreenManager, Screen, NoTransition
 from kivy.uix.modalview import ModalView
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.widget import Widget
-from kivy.graphics import Color, Rectangle
+from kivy.uix.behaviors import ButtonBehavior
+from kivy.core.clipboard import Clipboard
+from kivy.graphics import Color, Rectangle, RoundedRectangle
 from kivy.utils import escape_markup, platform
 
 from downloadity import downloader, library, updates
@@ -44,6 +46,8 @@ MIN_WIDTH_DP = 360
 # Android fills metrics on dpi read
 Metrics.dpi
 density = Metrics.get_density(force_recompute=True)
+# Syncs sp, or it stays negative
+Metrics.fontscale
 if Window.width and density and Window.width / density < MIN_WIDTH_DP:
     Metrics.density = Window.width / MIN_WIDTH_DP
 
@@ -613,6 +617,68 @@ class AsciiButton(Button):
         c = (0.6, 0.6, 0.6, 1) if self.state == "down" else (1, 1, 1, 1)
         self.border_label.color = c
         self.text_label.color = c
+
+class PasteBubble(ButtonBehavior, TextLabel):
+    # Floating paste, like Android's
+    COLOR = (0.17, 0.17, 0.17, 1)
+    PRESSED = (0.27, 0.27, 0.27, 1)
+
+    def __init__(self, on_paste, **kwargs):
+        super().__init__(
+            text=t("paste"),
+            font_size=dp(15),
+            color=(1, 1, 1, 1),
+            size_hint=(None, None),
+            **kwargs,
+        )
+        self.on_paste = on_paste
+        self.texture_update()
+        self.size = (self.texture_size[0] + dp(40), dp(44))
+
+        radius = [dp(12)]
+        with self.canvas.before:
+            Color(0, 0, 0, 0.5)
+            self.shadow = RoundedRectangle(radius=radius)
+            self.body_color = Color(*self.COLOR)
+            self.body = RoundedRectangle(radius=radius)
+            Color(1, 1, 1, 0.12)
+            self.edge = RoundedRectangle(radius=radius)
+            self.fill_color = Color(*self.COLOR)
+            self.fill = RoundedRectangle(radius=radius)
+        self.bind(pos=self.redraw, size=self.redraw, state=self.redraw)
+
+    def redraw(self, *args):
+        self.shadow.pos = (self.x + dp(1), self.y - dp(2))
+        self.shadow.size = self.size
+        self.body.pos, self.body.size = self.pos, self.size
+        self.edge.pos, self.edge.size = self.pos, self.size
+        self.fill.pos = (self.x + dp(1), self.y + dp(1))
+        self.fill.size = (self.width - dp(2), self.height - dp(2))
+        self.fill_color.rgba = self.PRESSED if self.state == "down" else self.COLOR
+
+    def show_at(self, x, y):
+        # Centered on x, kept on screen
+        margin = dp(8)
+        self.x = min(max(margin, x - self.width / 2), Window.width - self.width - margin)
+        self.y = y
+        if not self.parent:
+            Window.add_widget(self)
+
+    def hide(self, *args):
+        if self.parent:
+            self.parent.remove_widget(self)
+
+    def on_touch_down(self, touch):
+        if not self.collide_point(*touch.pos):
+            # Touching elsewhere closes it
+            self.hide()
+            return False
+        return super().on_touch_down(touch)
+
+    def on_release(self):
+        self.hide()
+        self.on_paste()
+
 
 class AsciiPopup(ModalView):
     def __init__(self, message, buttons, items=None, body=None, height=None, width=dp(320), closable=True, **kwargs):
@@ -1369,10 +1435,28 @@ class DownloadityApp(App):
         for popup in [w for w in Window.children if isinstance(w, AsciiPopup)]:
             popup.dismiss()
         self.reset_home()
+        self.fill_link(url)
+
+    def fill_link(self, url):
         self.link_input.text = url
         # Drop stale scroll from longer link
         self.link_input.scroll_x = 0
         self.link_input.cursor = self.link_input.get_cursor_from_index(len(url))
+
+    def on_link_touch(self, instance, touch):
+        if not instance.collide_point(*touch.pos) or not instance.focus:
+            return
+        # Above the box, right corner
+        border = self.top_border
+        right, top = border.to_window(border.center_x + border.texture_size[0] / 2, border.top)
+        bubble = self.paste_bubble
+        bubble.show_at(right - bubble.width / 2, top + dp(4))
+
+    def paste_clipboard(self):
+        # Read only on tap, Android warns
+        text = (Clipboard.paste() or "").strip()
+        if text:
+            self.fill_link(text)
 
     # Updates (worker thread)
 
@@ -1614,7 +1698,7 @@ class DownloadityApp(App):
             valign="middle",
             size_hint=(None, None),
             font_name="DejaVuSansMono",
-            font_size=dp(15),
+            font_size=dp(13),
             height=dp(18),
             pos_hint={"center_x": 0.5},
         )
@@ -1720,6 +1804,15 @@ class DownloadityApp(App):
         root.bind(width=fit_link)
 
         self.link_input.bind(text=self.on_text_change)
+
+        # Our bubble replaces Kivy's
+        self.link_input.use_bubble = False
+        self.paste_bubble = PasteBubble(self.paste_clipboard)
+        self.link_input.bind(
+            on_touch_up=self.on_link_touch,
+            focus=self.paste_bubble.hide,
+            text=self.paste_bubble.hide,
+        )
 
         # space
         root.add_widget(Label())

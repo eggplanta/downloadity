@@ -17,6 +17,7 @@ STRINGS = {
     # Home
     "checking": {"en": "checking", "pt": "verificando", "es": "verificando", "zh": "檢查中"},
     "paste_link": {"en": "paste the link:", "pt": "cole o link:", "es": "pega el link:", "zh": "貼上連結："},
+    "paste": {"en": "Paste", "pt": "Colar", "es": "Pegar", "zh": "貼上"},
     "download_button": {"en": "DOWNLOAD", "pt": "BAIXAR", "es": "DESCARGAR", "zh": "下載"},
     "blocked": {
         "en": "YouTube is blocking this network\ntry again later or use mobile data",

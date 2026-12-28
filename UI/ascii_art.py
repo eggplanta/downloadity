@@ -10,8 +10,8 @@ from kivy.core.image import ImageLoader
 
 RAMP = ".:-=+*#%@"
 COLOR_STEP = 24
-# Lifts darks most, keeps the order
-BRIGHTEN = [round(255 * (value / 255) ** 0.6) for value in range(256)]
+# Lifts darks a little, keeps the order
+BRIGHTEN = [round(255 * (value / 255) ** 0.8) for value in range(256)]
 MIN_CROP = 180
 
 
